@@ -1,12 +1,3 @@
-# Farcaster Miniapp — Meme Frame (ready-to-deploy)
-
-> Miniapp sederhana untuk Farcaster: ketika user membuka frame, muncul kata-kata lucu (bahasa Inggris). Siap dideploy ke hosting statis (GitHub Pages / Vercel / Netlify).
-
----
-
-## File: `index.html`
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -130,49 +121,3 @@
   </script>
 </body>
 </html>
-```
-
----
-
-## File: `manifest.json` (create this at project root `/manifest.json`)
-
-```json
-{
-  "name": "Meme Frame",
-  "short_name": "MemeFrame",
-  "start_url": "/index.html",
-  "display": "standalone",
-  "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
-}
-```
-
-> **Note:** Farcaster frames expect a `manifest.json` at the site root and the page to include `<meta name="fc:frame" content="vNext" />` — both are present above.
-
----
-
-## Optional asset: icons
-
-* Put 192×192 and 512×512 PNG icons in `/icons/` as referenced in `manifest.json`. Use any image you like (logo or mascot).
-
----
-
-## Deployment instructions (quick)
-
-1. Create a GitHub repo (e.g., `meme-frame-miniapp`).
-2. Add `index.html`, `manifest.json`, and `/icons/` folder.
-3. Enable GitHub Pages (publish from `main` branch, `/ (root)`).
-4. After deployment, the app must be reachable over HTTPS and `manifest.json` should be available at `https://<your-site>/manifest.json`.
-5. Submit this URL to Farcaster when adding a new miniapp frame.
-
----
-
-## Want changes?
-
-* Saya bisa: menambah daftar frase (bahasa Inggris atau Indonesia), menambahkan opsi download/share, menambahkan custom font, atau membuat versi React/Tailwind.
-
----
-
-*End of files. Enjoy!*
