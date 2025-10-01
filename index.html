@@ -1,0 +1,178 @@
+# Farcaster Miniapp — Meme Frame (ready-to-deploy)
+
+> Miniapp sederhana untuk Farcaster: ketika user membuka frame, muncul kata-kata lucu (bahasa Inggris). Siap dideploy ke hosting statis (GitHub Pages / Vercel / Netlify).
+
+---
+
+## File: `index.html`
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Required by Farcaster frames -->
+  <meta name="fc:frame" content="vNext" />
+  <title>Meme Frame — Miniapp</title>
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--glass: rgba(255,255,255,0.06)}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:linear-gradient(180deg,#07102a 0%, #0b1530 100%);color:#fff}
+    .frame{width:100%;height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+    .card{position:relative;width:420px;height:630px;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px rgba(2,6,23,0.6);display:flex;flex-direction:column}
+    .background{flex:1;background-image:linear-gradient(120deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));display:flex;align-items:center;justify-content:center}
+    .meme-area{position:relative; width:360px; height:480px; border-radius:12px; overflow:hidden; background:#ddd; display:flex; align-items:center; justify-content:center}
+    .meme-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(0.9) saturate(1.05)}
+    .meme-text{position:absolute; left:12px; right:12px; top:12px; text-align:center; font-weight:800; font-size:28px; line-height:1.05; text-transform:uppercase; -webkit-text-stroke:2px rgba(0,0,0,0.6); color:#fff; pointer-events:none}
+    .meme-text.bottom{top:auto; bottom:12px}
+    .controls{padding:16px; display:flex; gap:8px; align-items:center; justify-content:space-between}
+    .btn{background:var(--glass);border:0;padding:8px 12px;border-radius:10px;color:#fff;cursor:pointer}
+    .small{font-size:12px;opacity:0.9}
+    .credits{padding:10px;text-align:center;font-size:12px;color:rgba(255,255,255,0.6)}
+    @media(max-width:520px){.card{width:320px;height:560px}.meme-text{font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="card" role="application" aria-label="Meme Frame Miniapp">
+      <div class="background">
+        <div class="meme-area" id="memeArea">
+          <!-- Default placeholder image. You can replace this with any public image URL or keep as a plain color. -->
+          <img class="meme-img" id="memeImg" src="https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="meme background" />
+          <div class="meme-text top" id="memeTop"></div>
+          <div class="meme-text bottom" id="memeBottom"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div>
+          <button class="btn" id="newBtn">New meme</button>
+          <button class="btn" id="randomImgBtn">Random background</button>
+        </div>
+        <div class="small">Auto-change on open ✓</div>
+      </div>
+      <div class="credits">Meme Frame — Miniapp · Created for Farcaster</div>
+    </div>
+  </div>
+
+  <script>
+    // ======== MEME DATA ========
+    const TOP_PHRASES = [
+      "I woke up like this",
+      "When the code compiles on first try",
+      "I told myself one more episode…",
+      "Plot twist: I was the bug",
+      "Expectation vs. Reality (mostly reality)",
+      "My bank account when I see a sale",
+      "That face you make at 3AM",
+      "Send meme or die laughing",
+      "Accidentally productive today",
+      "Error 404: Motivation not found"
+    ];
+
+    const BOTTOM_PHRASES = [
+      "but the coffee betrayed me",
+      "it was the semicolon",
+      "it was a lie",
+      "loading... please wait",
+      "brb, existential crisis",
+      "still waiting for payday",
+      "reticulating splines",
+      "pls send snacks",
+      "i'm on a break (forever)",
+      "we deserve better memes"
+    ];
+
+    // A few unsplash keywords for random backgrounds
+    const UNSPLASH_KEYWORDS = ["funny","portrait","city","abstract","nature","pets","food","vintage","technology"];
+
+    // ======== APP LOGIC ========
+    const topEl = document.getElementById('memeTop');
+    const bottomEl = document.getElementById('memeBottom');
+    const newBtn = document.getElementById('newBtn');
+    const randomImgBtn = document.getElementById('randomImgBtn');
+    const memeImg = document.getElementById('memeImg');
+
+    function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    function setMeme(){
+      // choose top or bottom or both randomly
+      const showTop = Math.random() > 0.15; // usually show top
+      const showBottom = Math.random() > 0.35; // sometimes show bottom
+      topEl.textContent = showTop ? rand(TOP_PHRASES) : '';
+      bottomEl.textContent = showBottom ? rand(BOTTOM_PHRASES) : '';
+    }
+
+    function setRandomImg(){
+      const q = rand(UNSPLASH_KEYWORDS);
+      // Using Unsplash source (no API key) for random image
+      memeImg.src = `https://source.unsplash.com/800x1200/?${encodeURIComponent(q)}`;
+    }
+
+    // When the app loads (user opens the frame), auto-generate a meme
+    window.addEventListener('load', () => {
+      setMeme();
+      // small delay to help image load
+      setTimeout(() => setRandomImg(), 200);
+    });
+
+    // Controls
+    newBtn.addEventListener('click', () => setMeme());
+    randomImgBtn.addEventListener('click', () => setRandomImg());
+
+    // Optional: rotate meme every 6 seconds while the miniapp is open
+    let rotateTimer = setInterval(() => setMeme(), 6000);
+    // Pause rotation when tab hidden
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) clearInterval(rotateTimer);
+      else rotateTimer = setInterval(() => setMeme(), 6000);
+    });
+  </script>
+</body>
+</html>
+```
+
+---
+
+## File: `manifest.json` (create this at project root `/manifest.json`)
+
+```json
+{
+  "name": "Meme Frame",
+  "short_name": "MemeFrame",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+```
+
+> **Note:** Farcaster frames expect a `manifest.json` at the site root and the page to include `<meta name="fc:frame" content="vNext" />` — both are present above.
+
+---
+
+## Optional asset: icons
+
+* Put 192×192 and 512×512 PNG icons in `/icons/` as referenced in `manifest.json`. Use any image you like (logo or mascot).
+
+---
+
+## Deployment instructions (quick)
+
+1. Create a GitHub repo (e.g., `meme-frame-miniapp`).
+2. Add `index.html`, `manifest.json`, and `/icons/` folder.
+3. Enable GitHub Pages (publish from `main` branch, `/ (root)`).
+4. After deployment, the app must be reachable over HTTPS and `manifest.json` should be available at `https://<your-site>/manifest.json`.
+5. Submit this URL to Farcaster when adding a new miniapp frame.
+
+---
+
+## Want changes?
+
+* Saya bisa: menambah daftar frase (bahasa Inggris atau Indonesia), menambahkan opsi download/share, menambahkan custom font, atau membuat versi React/Tailwind.
+
+---
+
+*End of files. Enjoy!*
